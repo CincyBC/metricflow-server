@@ -5,10 +5,10 @@ resolution-markers = [
     "python_full_version >= '3.12' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and sys_platform != 'emscripten'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.11.5' and sys_platform == 'win32'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
     "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
@@ -732,24 +732,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/1a/ea/55c7bc052f488fd19c1c1123d30e4c01822ca937de98c8097b27820654c0/dbt_redshift-1.11.2.tar.gz", hash = "sha256:2f7a91fefc971cb37acf4749bab7009ff05b43bb03f793b97a90cb097767fc70", size = 110343, upload-time = "2026-11-04T08:30:02.46Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/02/56/e61ebac20a787cb455efe9988214b7bd45983c26b6ab104804430dca1c2f/dbt_redshift-1.11.2-py3-none-any.whl", hash = "sha256:19225fdf7e631369ad0007ccc488a1f6987e5744f6591423c0ebdae33eb9577e", size = 63799, upload-time = "2026-11-04T08:30:01.05Z" },
-]
-
-[[package]]
-name = "dbt-snowflake"
-version = "1.12.6"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "agate" },
-    { name = "certifi" },
-    { name = "dbt-adapters" },
-    { name = "dbt-common" },
-    { name = "dbt-core" },
-    { name = "pyopenssl" },
-    { name = "snowflake-connector-python" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/e2/8a/8dc5257356c844d202214b5b80dd2cfba0df8b5858e6417d644b19118143/dbt_snowflake-1.12.6.tar.gz", hash = "sha256:4800ce2aaff2cfd7e08120ae7f1abc1936244681a62493ea832da4e86023c33a", size = 231061, upload-time = "2026-12-03T03:47:09.678Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/55/70/c068d25c15e0e9e3ab7d92b59c3de0f5a747051e19de849675d613153645/dbt_snowflake-1.12.6-py3-none-any.whl", hash = "sha256:f16f6ca991ed0e5b6f948f829684893d82eacc442597db5bdd436ceff16dabbf", size = 107210, upload-time = "2026-12-03T03:47:08.424Z" },
 ]
 
 [[package]]
@@ -1606,9 +1588,6 @@ postgres = [
 redshift = [
     { name = "dbt-redshift" },
 ]
-snowflake = [
-    { name = "dbt-snowflake" },
-]
 
 [package.dev-dependencies]
 dev = [
@@ -1625,14 +1604,13 @@ requires-dist = [
     { name = "dbt-metricflow", specifier = ">=0.15.0" },
     { name = "dbt-postgres", marker = "extra == 'postgres'", specifier = ">=1.9" },
     { name = "dbt-redshift", marker = "extra == 'redshift'", specifier = ">=1.9" },
-    { name = "dbt-snowflake", marker = "extra == 'snowflake'", specifier = ">=1.10" },
     { name = "fastapi", specifier = ">=0.104" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.0,<3" },
     { name = "metricflow", specifier = ">=0.213.0" },
     { name = "pydantic-settings", specifier = ">=2.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.24" },
 ]
-provides-extras = ["mcp", "bigquery", "clickhouse", "databricks", "postgres", "redshift", "snowflake"]
+provides-extras = ["mcp", "bigquery", "clickhouse", "databricks", "postgres", "redshift"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1701,10 +1679,10 @@ version = "3.6.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.11.5' and sys_platform == 'win32'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
     "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/6a/51/63fe664f3908c97be9d2e4f1158eb633317598cfa6e1fc14af5383f17512/networkx-3.6.1.tar.gz", hash = "sha256:26b7c357accc0c8cde558ad486283728b65b6a95d85ee1cd66bafab4c8168509", size = 2517025, upload-time = "2025-12-08T17:02:39.908Z" }
@@ -1731,10 +1709,10 @@ version = "2.4.6"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.11.5' and sys_platform == 'win32'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
     "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/d0/ad/fed0499ce6a338d2a03ebae59cd15093910c8875328855781952abf6c2fe/numpy-2.4.6.tar.gz", hash = "sha256:f3a3570c4a2a16746ac2c31a7c7c7b0c186b95ce902e33db6f28094ed7387dda", size = 20735807, upload-time = "2026-05-18T23:37:14.07Z" }
@@ -2196,19 +2174,6 @@ crypto = [
 ]
 
 [[package]]
-name = "pyopenssl"
-version = "26.5.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "cryptography" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/ae/f8/288355ae9e0b7e21b600807009cc3494bc90234c643b75c400ec51e9060a/pyopenssl-26.5.1.tar.gz", hash = "sha256:390635a570ced549027a8cad18315b2a08c6c6fa06a71d6ad0cd3bb40bb1fcaa", size = 184229, upload-time = "2026-12-02T04:08:55.362Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/8e/39d2bdd0bf6fb2c454cecacfeeb593f38e3f082d6516d41de72f10b05f37/pyopenssl-26.5.1-py3-none-any.whl", hash = "sha256:4bac4bdf7c4a8004318afbf6291b0a67da0ac5c83c70a277215cd7a846f5df1c", size = 56919, upload-time = "2026-12-02T04:08:53.863Z" },
-]
-
-[[package]]
 name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2452,10 +2417,10 @@ version = "2026.9.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.11.5' and sys_platform == 'win32'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
     "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/42/68/3bd46b8a5e01d3c2ebdf9c5e9497912e3fe0cde02bac21a7130ca866e403/rpds_py-2026.9.1.tar.gz", hash = "sha256:4793ef7f78268b124b73fa933440f01d258bbae01de9fa53e9080c9ab0425a12", size = 63948, upload-time = "2026-10-04T16:32:36.469Z" }
@@ -2598,32 +2563,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/a2/87/a6771e1546d97e7e041b6ae58d80074f81b7d5121207425c964ddf5cfdbd/sniffio-1.3.1.tar.gz", hash = "sha256:f4324edc670a0f49750a81b895f35c3adb843cca46f0530f79fc1babb23789dc", size = 20372, upload-time = "2024-02-25T23:20:04.057Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e9/44/75a9c9421471a6c4805dbf2356f7c181a29c1879239abab1ea2cc8f38b40/sniffio-1.3.1-py3-none-any.whl", hash = "sha256:2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2", size = 10235, upload-time = "2024-02-25T23:20:01.196Z" },
-]
-
-[[package]]
-name = "snowflake-connector-python"
-version = "5.4.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "cryptography" },
-    { name = "protobuf" },
-    { name = "pytz" },
-    { name = "tomlkit" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/46/06/9e3bb04e13261fe973cfcb447514b1e3be923da5defa7ccf8bf207b0571b/snowflake_connector_python-5.4.0.tar.gz", hash = "sha256:66358cb2daf4e0c57ebdf8817796c69ce80df432a30a5506889e4e5cbcd01e8f", size = 2276105, upload-time = "2026-12-11T16:00:48.361Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e5/58/39da3c8238fefb7b97e4cd79ac7c8c8310af8f9e12f8fc60e66c45444097/snowflake_connector_python-5.4.0-cp311-cp311-macosx_10_14_x86_64.whl", hash = "sha256:b12aa91a5dd8523dd0db1980638d044e0f080a21381139e0797d6b8f061f3379", size = 13492980, upload-time = "2026-12-11T15:37:14.082Z" },
-    { url = "https://files.pythonhosted.org/packages/b8/8c/4c653a300f689f437c58bf57d75277d038c38d292b1fdd6d8784b916808d/snowflake_connector_python-5.4.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:68e31b7ccdb4220c8b4eef236f3d9a11da03f682f087c83af1f13b2ce2f8194e", size = 12197995, upload-time = "2026-12-11T15:36:57.148Z" },
-    { url = "https://files.pythonhosted.org/packages/4b/34/0cf340319575030c0f8818b8635a9b03a6b7dc3b256d376d224e244956f9/snowflake_connector_python-5.4.0-cp311-cp311-manylinux_2_28_aarch64.whl", hash = "sha256:94eb77fa0d912fa6d8a80c597d8480f08df8f1d681b4cf4a14dda6c927f174cf", size = 15021032, upload-time = "2026-12-11T16:00:09.348Z" },
-    { url = "https://files.pythonhosted.org/packages/e8/7a/57487ad06266d9a52dde05084dfc56a25745ed29d9a311bc50e9d1e7a185/snowflake_connector_python-5.4.0-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:881fe586090c4d2e1a6c091528514e83857181fc60c54b250ef6a2c94c05158b", size = 16055954, upload-time = "2026-12-11T15:59:50.432Z" },
-    { url = "https://files.pythonhosted.org/packages/69/fa/e535b166766acd5a94f53c66bb42ffb6bc2fc64dd31e058e67e42d60f3f3/snowflake_connector_python-5.4.0-cp311-cp311-win_amd64.whl", hash = "sha256:ed937893e6128cbf6718ebba2bb96e393647ec9e39fc3df12df9a8586d681f1b", size = 14102294, upload-time = "2026-12-11T16:00:27.992Z" },
-    { url = "https://files.pythonhosted.org/packages/40/be/54ae66a5d163c27a5dbbf04009f2ebd2ba304103d75364a62edd80617ec3/snowflake_connector_python-5.4.0-cp311-cp311-win_arm64.whl", hash = "sha256:f4ac4b2145115545cac578c7f676f856327678ff19ebb200644e043c5a3ae840", size = 13373209, upload-time = "2026-12-11T16:00:44.578Z" },
-    { url = "https://files.pythonhosted.org/packages/71/93/31b8ab9f56d4f07a0fccb474ac1947d8e161e8644f2c14c7c53ef122a797/snowflake_connector_python-5.4.0-cp312-cp312-macosx_10_14_x86_64.whl", hash = "sha256:57ae772379c71e58959ebd8a68a96fa655228fd863862a50c651acef41acf1ca", size = 13671588, upload-time = "2026-12-11T15:37:16.449Z" },
-    { url = "https://files.pythonhosted.org/packages/d4/12/83c9a1317f870dbb22e1faad2e1a08ffa4e0889029d9028f5bba1903cee2/snowflake_connector_python-5.4.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:b1c760a50120f3bb60478940ab68700bb371086de99a9bc3db7ed4768b8c5a5d", size = 12348565, upload-time = "2026-12-11T15:37:00.073Z" },
-    { url = "https://files.pythonhosted.org/packages/a0/57/ee3bef9c47cfb48649f31ea027d825d243f6f004bdb3ec5979e8ceedf55f/snowflake_connector_python-5.4.0-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:f60edde905ecff86dc0521b379fce3ff1a65d0f9149a728f9d510893185b0a49", size = 16860168, upload-time = "2026-12-11T16:00:11.81Z" },
-    { url = "https://files.pythonhosted.org/packages/0b/bb/1c125dc2250e83d547663637bb1f4ebea32abc9424f306f173dff8e18c0e/snowflake_connector_python-5.4.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:f8795d0506095b36ac4321867df0cddbb94625306df8f06200cc3f57317f6071", size = 17944424, upload-time = "2026-12-11T15:59:53.214Z" },
-    { url = "https://files.pythonhosted.org/packages/98/f1/e5135181cd660842ec8ec162082feccfaf2f35aa1602737b5e02631a7eb6/snowflake_connector_python-5.4.0-cp312-cp312-win_amd64.whl", hash = "sha256:2c283e3ee98a808b0591abe647d4f3a6fb2bb70fc4d3006d585d95a7ccd41d53", size = 14188866, upload-time = "2026-12-11T16:00:30.884Z" },
-    { url = "https://files.pythonhosted.org/packages/b1/4b/a4c074de2ae4cdc80d9afa4691b4659b65d8841c63c51d6693e8fa1d05ae/snowflake_connector_python-5.4.0-cp312-cp312-win_arm64.whl", hash = "sha256:efcf71ef39cb3b189ae2cd8f78cda29ee594cf61b69717284fd870cedbac4356", size = 13366550, upload-time = "2026-12-11T16:00:46.469Z" },
 ]
 
 [[package]]
@@ -2789,15 +2728,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/57/5b/8276cbe5531be3e7b5ed1eaf981d9f26b965f450591328aba137cdbd1668/thrift-0.25.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:41a12e5f3bcc0465ee4489ed0d74766933a7d16e5881f7245f225a4f04dc6be1", size = 1551020, upload-time = "2026-09-30T21:55:24.48Z" },
     { url = "https://files.pythonhosted.org/packages/67/56/d39ee13a67c66c0fbcfddf132d7cc02e1c4a34d5860c347f20f5e5a940bb/thrift-0.25.0-cp312-cp312-win_amd64.whl", hash = "sha256:a6fb3fe5670d97e7cc8035504b82980d40efb978bde0e97b85e7cd08ba229404", size = 418913, upload-time = "2026-09-30T21:55:25.839Z" },
     { url = "https://files.pythonhosted.org/packages/89/aa/b82c19918ae57384c67d1f79eceae0272b1e527f0d2b99e8b396299bc3c7/thrift-0.25.0-cp312-cp312-win_arm64.whl", hash = "sha256:bb12066efe3b19c44c05f97dbdd10c32317e1bd64e1aa98ec7d11f669a11f874", size = 588544, upload-time = "2026-09-30T21:55:27.091Z" },
-]
-
-[[package]]
-name = "tomlkit"
-version = "0.15.3"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c9/85/4a7c68111c057a6498f5bc721ef93b388b420bb31d7020759f18a5f0c2ec/tomlkit-0.15.3.tar.gz", hash = "sha256:b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81", size = 204435, upload-time = "2026-11-24T07:21:10.422Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl", hash = "sha256:a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1", size = 55467, upload-time = "2026-11-24T07:21:11.239Z" },
 ]
 
 [[package]]
