@@ -54,7 +54,6 @@ uv sync --extra bigquery
 # or: uv sync --extra databricks
 # or: uv sync --extra postgres
 # or: uv sync --extra redshift
-# or: uv sync --extra snowflake
 
 # Configure
 cp .env.example .env
@@ -85,8 +84,6 @@ Pre-built images are published to GitHub Container Registry:
 docker pull ghcr.io/alexboutou/metricflow-server:bigquery-latest
 # or
 docker pull ghcr.io/alexboutou/metricflow-server:redshift-latest
-# or
-docker pull ghcr.io/alexboutou/metricflow-server:snowflake-latest
 
 docker run -p 8080:8080 \
   -e MF_API_KEY=your-api-key \
@@ -106,7 +103,6 @@ docker build --build-arg ADAPTER=bigquery -t metricflow-server .
 # or: --build-arg ADAPTER=databricks
 # or: --build-arg ADAPTER=postgres
 # or: --build-arg ADAPTER=redshift
-# or: --build-arg ADAPTER=snowflake
 # add --build-arg MCP_ENABLED=true to enable the MCP server at /mcp
 
 docker run -p 8080:8080 \
@@ -126,7 +122,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The `ADAPTER` variable in `.env` controls which warehouse adapter is installed (`bigquery`, `clickhouse`, `databricks`, `postgres`, `redshift`, `snowflake`). All configuration is read from `.env`.
+The `ADAPTER` variable in `.env` controls which warehouse adapter is installed (`bigquery`, `clickhouse`, `databricks`, `postgres`, `redshift`). All configuration is read from `.env`.
 
 ### Preparing your profiles.yml
 
@@ -380,4 +376,3 @@ location /mcp {
 | Databricks | `databricks` |
 | PostgreSQL | `postgres` |
 | Redshift | `redshift` |
-| Snowflake | `snowflake` |
