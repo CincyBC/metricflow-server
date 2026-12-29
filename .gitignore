@@ -8,3 +8,6 @@ dist/
 build/
 profiles/
 .DS_Store
+tests/fixtures/dbt_project/target/
+tests/fixtures/dbt_project/logs/
+tests/fixtures/dbt_project/.user.yml

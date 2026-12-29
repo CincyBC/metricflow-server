@@ -227,19 +227,22 @@ curl http://localhost:8080/api/v1/metrics \
   {
     "name": "revenue",
     "description": "Sum of product revenue",
-    "type": "MetricType.SIMPLE",
+    "type": "simple",
     "label": null,
     "requires_metric_time": true,
-    "queryable_time_granularities": ["DAY"],
+    "queryable_time_granularities": ["day", "week", "month", "quarter", "year"],
     "dimensions": [
       {
         "name": "location_name",
         "qualified_name": "location__location_name",
         "description": null,
-        "type": "DimensionType.CATEGORICAL",
+        "type": "categorical",
         "label": null,
         "queryable_time_granularities": []
       }
+    ],
+    "entities": [
+      { "name": "location", "qualified_name": "location" }
     ]
   }
 ]
@@ -300,6 +303,8 @@ import pyarrow as pa
 pa.Table.from_pydict(response["data"])
 ```
 
+**Errors** — `400` means the query is wrong (unknown metric, dimension or grain, a sort on something not grouped, a bad `where`), and `detail` says why, with MetricFlow's suggestions. `5xx` means the server or the warehouse failed.
+
 ---
 
 ### `POST /admin/refresh`
@@ -328,7 +333,7 @@ The server exposes a [Model Context Protocol](https://modelcontextprotocol.io) e
 
 | Tool | Description |
 |---|---|
-| `list_metrics` | List all metrics with their types and queryable dimensions |
+| `list_metrics` | List all metrics with their dimensions, time grains and entities |
 | `get_dimension_values` | Get distinct values for a dimension (with configurable limit) |
 | `query_metrics` | Run a metric query — returns rows + generated SQL |
 

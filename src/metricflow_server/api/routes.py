@@ -5,14 +5,12 @@ import logging
 from metricflow_semantic_interfaces.type_enums import DimensionType
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from metricflow.engine.metricflow_engine import MetricFlowQueryRequest
-from metricflow_semantics.errors.error_classes import (
-    CustomerFacingSemanticException,
-    ExecutionException,
-    MetricNotFoundError,
-)
+from metricflow_semantics.errors.error_classes import ExecutionException
 
 from metricflow_server.auth import verify_api_key
 from metricflow_server.engine_manager import engine_manager
+from metricflow_server.errors import user_error_message
+from metricflow_server.metric_catalog import describe_metrics
 
 from .schemas import (
     DimensionResponse,
@@ -44,13 +42,13 @@ def _serialize_dimension(d) -> DimensionResponse:
     """Convert a MetricFlow Dimension to the SDK-compatible response."""
     granularities = []
     if d.type == DimensionType.TIME and d.type_params and d.type_params.time_granularity:
-        granularities = [str(d.type_params.time_granularity)]
+        granularities = [d.type_params.time_granularity.value]
 
     return DimensionResponse(
         name=d.name,
         qualified_name=d.dunder_name,
         description=d.description,
-        type=str(d.type),
+        type=d.type.value,
         label=d.label,
         queryable_time_granularities=granularities,
     )
@@ -74,6 +72,10 @@ def health(response: Response):
 def query(body: QueryRequest):
     engine = _require_engine()
 
+    # MetricFlow fails with an IndexError on these
+    if any(not o.lstrip("-") for o in body.order_by or []):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty order_by item")
+
     mf_request = MetricFlowQueryRequest.create(
         metric_names=body.metrics,
         group_by_names=body.group_by,
@@ -84,8 +86,10 @@ def query(body: QueryRequest):
     try:
         result = engine.query(mf_request)
     except Exception as e:
-        if isinstance(e, (CustomerFacingSemanticException, MetricNotFoundError)):
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        message = user_error_message(e, body.where, body.metrics + (body.group_by or []))
+        if message is not None:
+            logger.info("Rejected query: %s", message)
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message)
         # Unwrap the root cause — MetricFlow often wraps warehouse errors in ExecutionException
         cause = e.__cause__ or e.__context__ or e
         cause_type = type(cause).__name__
@@ -143,23 +147,4 @@ def query(body: QueryRequest):
 def list_metrics():
     engine = _require_engine()
 
-    results = []
-    for m in engine.list_metrics():
-        dims = [_serialize_dimension(d) for d in m.dimensions]
-        has_metric_time = any(d.qualified_name == "metric_time" for d in dims)
-
-        results.append(MetricResponse(
-            name=m.name,
-            description=m.description,
-            type=str(m.type),
-            label=m.label,
-            requires_metric_time=has_metric_time,
-            queryable_time_granularities=[
-                g
-                for d in dims
-                for g in d.queryable_time_granularities
-                if d.qualified_name == "metric_time"
-            ],
-            dimensions=dims,
-        ))
-    return results
+    return describe_metrics(engine)

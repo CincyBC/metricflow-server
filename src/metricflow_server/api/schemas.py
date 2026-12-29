@@ -45,6 +45,13 @@ class DimensionResponse(BaseModel):
     queryable_time_granularities: list[str] = []
 
 
+class EntityResponse(BaseModel):
+    """A join key that can be grouped and filtered by, e.g. `{{ Entity('case_number__sna') }}`."""
+
+    name: str
+    qualified_name: str
+
+
 class MetricResponse(BaseModel):
     name: str
     description: Optional[str] = None
@@ -53,6 +60,7 @@ class MetricResponse(BaseModel):
     requires_metric_time: bool = False
     queryable_time_granularities: list[str] = []
     dimensions: list[DimensionResponse] = []
+    entities: list[EntityResponse] = []
 
 
 class HealthResponse(BaseModel):

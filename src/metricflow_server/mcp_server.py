@@ -12,18 +12,16 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBearer
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from metricflow.engine.metricflow_engine import MetricFlowQueryRequest
-from metricflow_semantics.errors.error_classes import (
-    CustomerFacingSemanticException,
-    MetricNotFoundError,
-)
 
-from metricflow_server.api.routes import _serialize_dimension
 from metricflow_server.api.schemas import serialize_cell
 from metricflow_server.auth import check_api_key
 from metricflow_server.config import settings
 from metricflow_server.engine_manager import engine_manager
+from metricflow_server.errors import user_error_message
+from metricflow_server.metric_catalog import compact_grains, describe_metrics
 
 logger = logging.getLogger(__name__)
 
@@ -70,33 +68,54 @@ def _require_engine():
     return engine
 
 
+def _run(engine, **query):
+    """Runs a query. Only a ToolError's text reaches the caller, so user errors are raised as one."""
+    if any(not o.lstrip("-") for o in query.get("order_by_names") or []):
+        raise ToolError("Empty order_by item")
+    try:
+        return engine.query(MetricFlowQueryRequest.create(**query))
+    except Exception as e:
+        sortable = query["metric_names"] + (query.get("group_by_names") or [])
+        message = user_error_message(e, query.get("where_constraints"), sortable)
+        if message is None:
+            raise
+        raise ToolError(message) from e
+
+
 # ------------------------------------------------------------------
 # Tools
 # ------------------------------------------------------------------
 @_mcp.tool()
 def list_metrics() -> str:
-    """List all available metrics with their descriptions, types and queryable dimensions.
+    """List all available metrics and what each can be grouped by.
 
-    Returns a compact JSON array. Each metric includes dimension qualified_names
-    only (use get_dimension_values to explore values).
+    Returns a compact JSON array. Each metric has:
+      dimensions: categorical dimension names (use get_dimension_values to explore values).
+      time_dimensions: name -> finest grain, so "day" also allows week, month, quarter
+        and year (a list means only those grains). Group by name__grain, e.g.
+        "metric_time__month".
+      entities: join keys that also work in group_by, e.g. "sna" or "case_number__sna".
+        In `where` they are written {{ Entity('case_number__sna') }}.
     """
     engine = _require_engine()
 
-    metrics = []
-    for m in engine.list_metrics():
-        dims = [_serialize_dimension(d) for d in m.dimensions]
-        metrics.append({
+    metrics = [
+        {
             "name": m.name,
             "description": m.description,
-            "type": str(m.type),
-            "dimensions": [
-                d.qualified_name
-                for d in dims
-                if d.qualified_name != "metric_time"
-            ],
-        })
+            "type": m.type,
+            "dimensions": [d.qualified_name for d in m.dimensions if d.type != "time"],
+            "time_dimensions": {
+                d.qualified_name: compact_grains(d.queryable_time_granularities)
+                for d in m.dimensions
+                if d.type == "time"
+            },
+            "entities": [e.qualified_name for e in m.entities],
+        }
+        for m in describe_metrics(engine)
+    ]
 
-    return json.dumps(metrics)
+    return json.dumps(metrics, separators=(",", ":"))
 
 
 @_mcp.tool()
@@ -116,29 +135,16 @@ def get_dimension_values(
     """
     engine = _require_engine()
 
-    mf_request = MetricFlowQueryRequest.create(
+    result = _run(
+        engine,
         metric_names=metrics,
         group_by_names=[dimension],
         order_by_names=[dimension],
         limit=limit,
     )
-    try:
-        result = engine.query(mf_request)
-    except (CustomerFacingSemanticException, MetricNotFoundError) as e:
-        raise ValueError(str(e)) from e
 
-    data_table = result.result_df
-    columns = list(data_table.column_names)
-
-    if dimension not in columns:
-        raise ValueError(f"Dimension '{dimension}' not found in query results.")
-
-    dim_idx = columns.index(dimension)
-    values = [
-        serialize_cell(row[dim_idx])
-        for row in data_table.rows
-        if row[dim_idx] is not None
-    ]
+    # The one group-by is the first column. Its name can differ: a time dimension gets its grain added.
+    values = [serialize_cell(row[0]) for row in result.result_df.rows if row[0] is not None]
 
     return json.dumps(values)
 
@@ -167,17 +173,14 @@ def query_metrics(
     """
     engine = _require_engine()
 
-    mf_request = MetricFlowQueryRequest.create(
+    result = _run(
+        engine,
         metric_names=metrics,
         group_by_names=group_by,
         where_constraints=where,
         order_by_names=order_by,
         limit=limit,
     )
-    try:
-        result = engine.query(mf_request)
-    except (CustomerFacingSemanticException, MetricNotFoundError) as e:
-        raise ValueError(str(e)) from e
 
     data_table = result.result_df
     columns = list(data_table.column_names)

@@ -26,27 +26,9 @@ def client():
 
 @pytest.fixture
 def mock_engine():
-    """A minimal mock MetricFlowEngine."""
+    """A minimal mock MetricFlowEngine for queries (listing is tested with a real one)."""
     engine = MagicMock()
 
-    # list_metrics
-    metric = MagicMock()
-    metric.name = "revenue"
-    metric.description = "Sum of revenue"
-    metric.type = MagicMock(__str__=lambda s: "MetricType.SIMPLE")
-    metric.label = None
-    dim = MagicMock()
-    dim.name = "location_name"
-    dim.dunder_name = "location__location_name"
-    dim.description = None
-    dim.label = None
-    from metricflow_semantic_interfaces.type_enums import DimensionType
-    dim.type = DimensionType.CATEGORICAL
-    dim.type_params = None
-    metric.dimensions = [dim]
-    engine.list_metrics.return_value = [metric]
-
-    # query
     data_table = MagicMock()
     data_table.column_names = ["location__location_name", "revenue"]
     data_table.rows = [("Paris", 1234.56), ("Lyon", 789.01)]
@@ -114,23 +96,6 @@ def test_query_503_when_not_ready(client):
         json={"metrics": ["revenue"]},
     )
     assert response.status_code == 503
-
-
-# ------------------------------------------------------------------
-# Metrics
-# ------------------------------------------------------------------
-def test_list_metrics(client, mock_engine):
-    with patch("metricflow_server.engine_manager.engine_manager._engine", mock_engine):
-        response = client.get(
-            "/api/v1/metrics",
-            headers={"Authorization": f"Bearer {API_KEY}"},
-        )
-    assert response.status_code == 200
-    data = response.json()
-    assert len(data) == 1
-    assert data[0]["name"] == "revenue"
-    assert data[0]["type"] == "MetricType.SIMPLE"
-    assert any(d["qualified_name"] == "location__location_name" for d in data[0]["dimensions"])
 
 
 # ------------------------------------------------------------------
