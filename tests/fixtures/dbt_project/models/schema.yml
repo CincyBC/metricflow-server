@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: metricflow_time_spine
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+
+semantic_models:
+  - name: evictions
+    model: ref('evictions')
+    defaults:
+      agg_time_dimension: filed_date
+    entities:
+      - {name: case_number, type: primary, expr: case_number}
+      - {name: sna, type: foreign, expr: sna_name}
+      - {name: tract, type: foreign, expr: tract_geoid}
+    dimensions:
+      - {name: filed_date, type: time, type_params: {time_granularity: day}}
+      - {name: disposition, type: categorical}
+    measures:
+      - {name: eviction_case_count, agg: count, expr: case_number}
+
+  - name: neighborhoods
+    model: ref('neighborhoods')
+    entities:
+      - {name: sna, type: primary, expr: sna_name}
+    dimensions:
+      - {name: region, type: categorical}
+
+  - name: rental_units
+    model: ref('rental_units')
+    defaults:
+      agg_time_dimension: period_start
+    entities:
+      - {name: sna_period, type: primary, expr: sna_period_key}
+      - {name: sna, type: foreign, expr: sna_name}
+    dimensions:
+      - {name: period_start, type: time, type_params: {time_granularity: year}}
+    measures:
+      - {name: renter_units_sum, agg: sum, expr: renter_units}
+
+metrics:
+  - name: eviction_count
+    label: Evictions
+    description: Eviction cases filed
+    type: simple
+    type_params: {measure: eviction_case_count}
+  - name: renter_units
+    label: Renter units
+    type: simple
+    type_params: {measure: renter_units_sum}
+  - name: evictions_per_1000_renter_units
+    label: Evictions per 1,000 renter units
+    type: derived
+    type_params:
+      expr: 1000.0 * eviction_count / nullif(renter_units, 0)
+      metrics: [{name: eviction_count}, {name: renter_units}]
+  - name: eviction_count_cumulative
+    label: Evictions to date
+    type: cumulative
+    type_params: {measure: eviction_case_count}

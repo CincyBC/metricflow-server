@@ -1,0 +1,12 @@
+mf_test:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: "{{ env_var('MF_TEST_PG_PORT', '5432') | int }}"
+      user: postgres
+      password: pw
+      dbname: mf
+      schema: public
+      threads: 1
